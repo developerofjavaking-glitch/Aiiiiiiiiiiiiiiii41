@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boom AI - Telegram AI Bot</title>
+<meta name="description" content="Boom AI: next layer AI for properties. A serverless Telegram AI assistant with memory, personas and multi-language replies.">
+<meta property="og:title" content="Boom AI - Telegram AI Bot">
+<meta property="og:description" content="Serverless Telegram AI assistant powered by OpenRouter and Vercel.">
+<meta property="og:image" content="/assets/og.png">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<style>
+  :root { --bg:#0a0a0a; --card:#141416; --line:#2a2a30; --txt:#fff; --muted:#9a9aa5; --a1:#8b5cf6; --a2:#22d3ee; }
+  @media (prefers-color-scheme: light) { :root { --bg:#fafafa; --card:#fff; --line:#e4e4ea; --txt:#111; --muted:#5b5b66; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Poppins, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--bg); color:var(--txt); }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 20px 64px; text-align: center; }
+  .logo { width: 84px; height: 84px; }
+  h1 { font-size: clamp(40px, 9vw, 72px); letter-spacing: .04em; margin: 16px 0 4px; }
+  .tag { color: var(--muted); letter-spacing: .12em; margin: 0 0 28px; }
+  .status { display:inline-flex; gap:10px; align-items:center; padding:8px 16px; border:1px solid var(--line); border-radius:999px; background:var(--card); font-size:14px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:#888; }
+  .ok .dot { background:#22c55e; box-shadow:0 0 10px #22c55e88; } .bad .dot { background:#ef4444; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:32px 0; text-align:left; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; font-size:14px; }
+  .card b { display:block; margin-bottom:4px; } .card span { color:var(--muted); }
+  .y { color:#22c55e } .n { color:#ef4444 }
+  a.btn { display:inline-block; padding:12px 22px; border-radius:12px; color:#0a0a0a; font-weight:600; text-decoration:none; background:linear-gradient(135deg,var(--a1),var(--a2)); }
+  footer { margin-top:36px; color:var(--muted); font-size:13px; }
+  code { background:var(--card); border:1px solid var(--line); padding:2px 6px; border-radius:6px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="/assets/logo.svg" alt="Boom AI logo">
+  <h1>BOOM AI</h1>
+  <p class="tag">next layer AI for properties</p>
+  <div id="status" class="status"><span class="dot"></span><span id="statusText">Checking status…</span></div>
+  <div class="grid" id="checks"></div>
+  <a class="btn" href="https://t.me/" id="open" target="_blank" rel="noopener">Open Telegram and send /start</a>
+  <footer>Webhook endpoint: <code>/webhook</code> · Health: <code>/health</code></footer>
+</main>
+<script>
+(async () => {
+  const box = document.getElementById("status"), text = document.getElementById("statusText"), checks = document.getElementById("checks");
+  const rows = { botToken: "Telegram bot token", openRouterApiKey: "OpenRouter API key", webhookSecret: "Webhook secret", memoryStore: "Memory store (Redis)" };
+  try {
+    const d = await (await fetch("/health", { cache: "no-store" })).json();
+    const ready = d.configured.botToken && d.configured.openRouterApiKey;
+    box.classList.add(ready ? "ok" : "bad");
+    text.textContent = ready ? `Online · v${d.version}` : "Online, but configuration is incomplete";
+    checks.innerHTML = Object.entries(rows).map(([k, label]) =>
+      `<div class="card"><b>${label}</b><span class="${d.configured[k] ? "y" : "n"}">${d.configured[k] ? "Configured" : "Not set"}</span></div>`).join("");
+  } catch {
+    box.classList.add("bad");
+    text.textContent = "Health check unavailable";
+  }
+})();
+</script>
+</body>
+</html>
